@@ -93,7 +93,7 @@ const Signup = () => {
         </p>
       </form>
     </div>
-  );
+  ); 
 };
 
 export default Signup;
