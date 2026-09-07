@@ -9,3 +9,10 @@ export const getCouponById = async (id) => {
   const response = await axiosInstance.get(`/coupons/${id}`);
   return response.data;
 };
+
+export const uploadCoupon = async (formData) => {
+  const response = await axiosInstance.post('/coupons', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data;
+};

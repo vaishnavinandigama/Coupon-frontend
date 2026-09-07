@@ -17,6 +17,9 @@ const Navbar = () => {
       <div className="flex items-center gap-4">
         {user ? (
           <>
+            <Link to="/upload" className="text-gray-700 hover:text-blue-600">Sell</Link>
+            <Link to="/dashboard/seller" className="text-gray-700 hover:text-blue-600">Seller Dashboard</Link>
+            <Link to="/dashboard/buyer" className="text-gray-700 hover:text-blue-600">My Purchases</Link>
             <span className="text-gray-700">Hi, {user.name}</span>
             <button onClick={handleLogout} className="text-red-500 hover:underline">
               Logout
