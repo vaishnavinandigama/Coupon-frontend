@@ -44,6 +44,7 @@ const UploadCoupon = () => {
       setNote('Please check every field before submitting. Auto-fill can make mistakes.');
     } catch (err) {
       setNote('Could not read the screenshot. Please fill in the fields yourself.');
+    }
   };
 
   const handleSubmit = async (e) => {

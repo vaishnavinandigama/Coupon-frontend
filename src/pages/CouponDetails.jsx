@@ -1,9 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getCouponById } from '../api/couponApi';
-import { purchaseCoupon } from '../api/orderApi';
+import { startPurchase, verifyPayment, cancelPurchase } from '../api/orderApi';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+
+const loadCheckout = () =>
+  new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve();
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = resolve;
+    script.onerror = () => {
+      script.remove();
+      reject(new Error('Could not load Razorpay'));
+    };
+    document.body.appendChild(script);
+  });
 
 const CouponDetails = () => {
   const { id } = useParams();
@@ -41,11 +54,35 @@ const CouponDetails = () => {
     setError('');
 
     try {
-      const data = await purchaseCoupon(id);
-      setPurchasedOrder(data.order);
+      await loadCheckout();
+      const checkout = await startPurchase(id);
+
+      new window.Razorpay({
+        key: checkout.keyId,
+        order_id: checkout.razorpayOrderId,
+        amount: checkout.amount,
+        currency: checkout.currency,
+        name: 'Coupon Marketplace',
+        description: coupon.brand,
+        timeout: 540, // seconds, shorter than the 10 minute hold
+        handler: async (payment) => {
+          try {
+            setPurchasedOrder(await verifyPayment(payment));
+          } catch (err) {
+            setError(err.response?.data?.message || 'Payment could not be verified');
+          } finally {
+            setPurchasing(false);
+          }
+        },
+        modal: {
+          ondismiss: async () => {
+            setPurchasing(false);
+            await cancelPurchase(checkout.razorpayOrderId).catch(() => {});
+          },
+        },
+      }).open();
     } catch (err) {
-      setError(err.response?.data?.message || 'Purchase failed');
-    } finally {
+      setError(err.response?.data?.message || err.message || 'Purchase failed');
       setPurchasing(false);
     }
   };
