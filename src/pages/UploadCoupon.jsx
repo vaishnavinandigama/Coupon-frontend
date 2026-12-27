@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { uploadCoupon, extractCoupon } from '../api/couponApi';
 import Navbar from '../components/Navbar';
+import { CATEGORIES } from '../utils/coupon';
 
 const UploadCoupon = () => {
   const [formData, setFormData] = useState({
@@ -76,41 +77,52 @@ const UploadCoupon = () => {
   return (
     <div>
       <Navbar />
-      <div className="max-w-xl mx-auto p-6">
-        <h1 className="text-2xl font-bold mb-6">Upload a Coupon</h1>
+      <main className="mx-auto max-w-xl px-5 py-10">
+        <h1 className="text-3xl font-extrabold">Sell a coupon</h1>
+        <p className="mt-1 mb-6 text-ink/60">Add the screenshot first and we’ll fill in what we can read.</p>
 
-        {error && <p className="text-red-500 mb-4">{error}</p>}
-        {success && <p className="text-green-600 mb-4">Coupon submitted for verification!</p>}
+        {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-red-700">{error}</p>}
+        {success && <p className="mb-4 rounded-xl bg-green-50 p-3 text-green-800">Coupon submitted for verification.</p>}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input name="code" placeholder="Coupon Code" value={formData.code} onChange={handleChange} className="w-full border p-2 rounded" required />
-          <input name="brand" placeholder="Brand" value={formData.brand} onChange={handleChange} className="w-full border p-2 rounded" required />
-
-          <select name="category" value={formData.category} onChange={handleChange} className="w-full border p-2 rounded">
-            <option value="food">Food</option>
-            <option value="shopping">Shopping</option>
-            <option value="travel">Travel</option>
-            <option value="electronics">Electronics</option>
-            <option value="entertainment">Entertainment</option>
-            <option value="other">Other</option>
-          </select>
-
-          <input name="discountValue" placeholder="Discount (e.g. 20% off)" value={formData.discountValue} onChange={handleChange} className="w-full border p-2 rounded" required />
-          <input type="date" name="expiryDate" value={formData.expiryDate} onChange={handleChange} className="w-full border p-2 rounded" required />
-          <textarea name="termsAndConditions" placeholder="Terms and conditions" value={formData.termsAndConditions} onChange={handleChange} className="w-full border p-2 rounded" />
-          <input type="number" name="price" placeholder="Price (₹)" value={formData.price} onChange={handleChange} className="w-full border p-2 rounded" required />
-
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">Screenshot Proof</label>
-            <input type="file" accept="image/*" onChange={handleFileChange} className="w-full" required />
-            {note && <p className="text-sm text-gray-600 mt-2">{note}</p>}
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="rounded-2xl border-2 border-dashed border-brand/50 bg-white p-5">
+            <label htmlFor="screenshot" className="label">Coupon screenshot</label>
+            <input id="screenshot" type="file" accept="image/*" onChange={handleFileChange} required
+              className="w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-4 file:py-2 file:font-bold file:text-white" />
+            {note && <p role="status" className="mt-3 text-sm text-ink/70">{note}</p>}
           </div>
 
-          <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white p-3 rounded hover:bg-blue-700 disabled:bg-blue-300">
-            {loading ? 'Uploading...' : 'Submit Coupon'}
+          <div className="panel grid gap-4 p-5 sm:grid-cols-2">
+            <label><span className="label">Brand</span>
+              <input name="brand" placeholder="Domino's" value={formData.brand} onChange={handleChange} className="field" required />
+            </label>
+            <label><span className="label">Category</span>
+              <select name="category" value={formData.category} onChange={handleChange} className="field">
+                {Object.entries(CATEGORIES).map(([key, c]) => <option key={key} value={key}>{c.label}</option>)}
+              </select>
+            </label>
+            <label><span className="label">Discount</span>
+              <input name="discountValue" placeholder="50% off" value={formData.discountValue} onChange={handleChange} className="field" required />
+            </label>
+            <label><span className="label">Expiry date</span>
+              <input type="date" name="expiryDate" value={formData.expiryDate} onChange={handleChange} className="field" required />
+            </label>
+            <label><span className="label">Coupon code</span>
+              <input name="code" placeholder="PIZZA50" value={formData.code} onChange={handleChange} className="field font-mono" required />
+            </label>
+            <label><span className="label">Your price (₹)</span>
+              <input type="number" min="1" name="price" placeholder="49" value={formData.price} onChange={handleChange} className="field" required />
+            </label>
+            <label className="sm:col-span-2"><span className="label">Terms and conditions</span>
+              <textarea name="termsAndConditions" rows="3" placeholder="Valid on medium and large pizzas" value={formData.termsAndConditions} onChange={handleChange} className="field" />
+            </label>
+          </div>
+
+          <button type="submit" disabled={loading} className="btn w-full text-lg">
+            {loading ? 'Submitting...' : 'Submit coupon'}
           </button>
         </form>
-      </div>
+      </main>
     </div>
   );
 };

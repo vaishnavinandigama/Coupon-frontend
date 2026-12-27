@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getSellerDashboard } from '../api/dashboardApi';
 import Navbar from '../components/Navbar';
 import CouponCard from '../components/CouponCard';
+import Stat from '../components/Stat';
 
 const SellerDashboard = () => {
   const [data, setData] = useState(null);
@@ -27,31 +29,34 @@ const SellerDashboard = () => {
   return (
     <div>
       <Navbar />
-      <div className="max-w-6xl mx-auto p-6">
-        <h1 className="text-2xl font-bold mb-6">Seller Dashboard</h1>
+      <main className="mx-auto max-w-6xl px-5 py-10">
+        <h1 className="mb-6 text-3xl font-extrabold">My listings</h1>
 
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <div className="bg-white shadow rounded p-4 text-center">
-            <p className="text-gray-500 text-sm">Total Uploads</p>
-            <p className="text-2xl font-bold">{data.totalUploads}</p>
-          </div>
-          <div className="bg-white shadow rounded p-4 text-center">
-            <p className="text-gray-500 text-sm">Total Sold</p>
-            <p className="text-2xl font-bold">{data.totalSold}</p>
-          </div>
-          <div className="bg-white shadow rounded p-4 text-center">
-            <p className="text-gray-500 text-sm">Total Earnings</p>
-            <p className="text-2xl font-bold">₹{data.totalEarnings}</p>
-          </div>
-        </div>
+        {!data ? (
+          <p className="panel p-6">Could not load your listings. Log in again and retry.</p>
+        ) : (
+          <>
+            <div className="mb-8 grid grid-cols-3 gap-3 sm:gap-4">
+              <Stat label="Listed" value={data.totalUploads} />
+              <Stat label="Sold" value={data.totalSold} />
+              <Stat label="Earned" value={`₹${data.totalEarnings}`} />
+            </div>
 
-        <h2 className="text-xl font-semibold mb-4">Your Coupons</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {data.coupons.map((coupon) => (
-            <CouponCard key={coupon._id} coupon={coupon} />
-          ))}
-        </div>
-      </div>
+            {data.coupons.length === 0 ? (
+              <div className="panel p-10 text-center">
+                <p className="mb-4">You haven’t listed a coupon yet.</p>
+                <Link to="/upload" className="btn inline-block">Sell a coupon</Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {data.coupons.map((coupon) => (
+                  <CouponCard key={coupon._id} coupon={coupon} showStatus />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </main>
     </div>
   );
 };

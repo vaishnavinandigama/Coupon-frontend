@@ -1,1 +1,32 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #1e1b4b;
+  --color-paper: #f5f4fb;
+  --color-marigold: #ffb100;
+  --color-brand: #4f39d9;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display; }
+  button, select, label[for] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 2px; }
+}
+
+@layer components {
+  .field { @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 placeholder:text-ink/40 focus:border-brand; }
+  .btn { @apply rounded-xl bg-brand px-5 py-3 font-bold text-white transition-colors hover:bg-ink disabled:opacity-50; }
+  .panel { @apply rounded-2xl border border-ink/10 bg-white; }
+  .label { @apply mb-1 block text-sm font-medium; }
+  /* tear line with a half-circle notch at each end */
+  .tear { @apply relative border-t-2 border-dashed border-ink/15; }
+  .tear::before, .tear::after {
+    content: ""; position: absolute; top: -11px; width: 20px; height: 20px;
+    border-radius: 9999px; background: var(--color-paper);
+  }
+  .tear::before { left: -10px; }
+  .tear::after { right: -10px; }
+}

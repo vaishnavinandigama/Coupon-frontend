@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout';
 import { registerUser } from '../api/authApi';
 
 const Signup = () => {
@@ -34,66 +35,36 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-lg shadow-md w-96">
-        <h2 className="text-2xl font-bold mb-6 text-center">Create an Account</h2>
+    <AuthLayout title="Create your account">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{error}</p>}
 
-        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+        <label className="block"><span className="label">Full name</span>
+          <input type="text" name="name" autoComplete="name" value={formData.name} onChange={handleChange} className="field" required />
+        </label>
+        <label className="block"><span className="label">Email</span>
+          <input type="email" name="email" autoComplete="email" value={formData.email} onChange={handleChange} className="field" required />
+        </label>
+        <label className="block"><span className="label">Password</span>
+          <input type="password" name="password" autoComplete="new-password" minLength="6" value={formData.password} onChange={handleChange} className="field" required />
+        </label>
+        <label className="block"><span className="label">I want to</span>
+          <select name="role" value={formData.role} onChange={handleChange} className="field">
+            <option value="buyer">Buy coupons</option>
+            <option value="seller">Sell coupons</option>
+          </select>
+        </label>
 
-        <input
-          type="text"
-          name="name"
-          placeholder="Full Name"
-          value={formData.name}
-          onChange={handleChange}
-          className="w-full border p-2 rounded mb-4"
-          required
-        />
-
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={formData.email}
-          onChange={handleChange}
-          className="w-full border p-2 rounded mb-4"
-          required
-        />
-
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={formData.password}
-          onChange={handleChange}
-          className="w-full border p-2 rounded mb-4"
-          required
-        />
-
-        <select
-          name="role"
-          value={formData.role}
-          onChange={handleChange}
-          className="w-full border p-2 rounded mb-4"
-        >
-          <option value="buyer">Buyer</option>
-          <option value="seller">Seller</option>
-        </select>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 disabled:bg-blue-300"
-        >
-          {loading ? 'Creating account...' : 'Sign Up'}
+        <button type="submit" disabled={loading} className="btn w-full">
+          {loading ? 'Creating account...' : 'Sign up'}
         </button>
 
-        <p className="text-sm text-center mt-4">
-          Already have an account? <Link to="/login" className="text-blue-600">Login</Link>
+        <p className="text-center text-sm">
+          Already have an account? <Link to="/login" className="font-bold text-brand underline">Log in</Link>
         </p>
       </form>
-    </div>
-  ); 
+    </AuthLayout>
+  );
 };
 
 export default Signup;

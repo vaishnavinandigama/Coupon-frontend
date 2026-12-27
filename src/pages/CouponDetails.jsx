@@ -4,6 +4,8 @@ import { getCouponById } from '../api/couponApi';
 import { startPurchase, verifyPayment, cancelPurchase } from '../api/orderApi';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
+import CopyButton from '../components/CopyButton';
+import { category, formatDate } from '../utils/coupon';
 
 const loadCheckout = () =>
   new Promise((resolve, reject) => {
@@ -88,40 +90,51 @@ const CouponDetails = () => {
   };
 
   if (loading) return <p className="p-6">Loading...</p>;
-  if (error && !coupon) return <p className="p-6 text-red-500">{error}</p>;
+  if (error && !coupon) return <p className="p-6 text-red-600">{error}</p>;
+
+  const { label, color } = category(coupon.category);
 
   return (
     <div>
       <Navbar />
-      <div className="max-w-2xl mx-auto p-6">
-        <div className="w-full h-64 bg-blue-50 text-blue-600 text-6xl font-bold flex items-center justify-center rounded-lg mb-4">
-          {coupon.brand.charAt(0).toUpperCase()}
+      <main className="mx-auto max-w-xl px-5 py-10">
+        <div className={`${color} rounded-t-3xl px-8 py-10`}>
+          <p className="font-medium">{label}</p>
+          <p className="mt-3 font-display text-6xl font-extrabold leading-none break-words">{coupon.discountValue}</p>
+          <h1 className="mt-4 text-2xl font-semibold">{coupon.brand}</h1>
         </div>
 
-        <h1 className="text-2xl font-bold">{coupon.brand}</h1>
-        <p className="text-gray-500 capitalize">{coupon.category}</p>
-        <p className="text-green-600 font-semibold text-lg mt-2">{coupon.discountValue}</p>
-        <p className="text-gray-700 mt-2">Expires: {new Date(coupon.expiryDate).toLocaleDateString()}</p>
-        <p className="text-2xl font-bold mt-4">₹{coupon.price}</p>
+        <div className="rounded-b-3xl border border-t-0 border-ink/10 bg-white">
+          <div className="tear" />
+          <div className="p-8">
+            <dl className="flex justify-between gap-4">
+              <div>
+                <dt className="text-sm text-ink/60">Valid till</dt>
+                <dd className="text-lg font-bold">{formatDate(coupon.expiryDate)}</dd>
+              </div>
+              <div className="text-right">
+                <dt className="text-sm text-ink/60">Price</dt>
+                <dd className="text-lg font-bold">₹{coupon.price}</dd>
+              </div>
+            </dl>
 
-        {error && <p className="text-red-500 mt-4">{error}</p>}
+            {coupon.termsAndConditions && <p className="mt-5 text-ink/70">{coupon.termsAndConditions}</p>}
+            {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-red-700">{error}</p>}
 
-        {purchasedOrder ? (
-          <div className="bg-green-50 border border-green-300 p-4 rounded mt-6">
-            <p className="font-semibold text-green-700">Purchase successful!</p>
-            <p className="mt-2">Your coupon code:</p>
-            <p className="text-xl font-mono font-bold mt-1">{purchasedOrder.coupon.code}</p>
+            {purchasedOrder ? (
+              <div className="mt-6 rounded-2xl border-2 border-dashed border-brand p-5 text-center">
+                <p className="font-medium">Purchase successful. Your code:</p>
+                <p className="my-2 font-mono text-3xl font-bold tracking-wider break-all">{purchasedOrder.coupon.code}</p>
+                <CopyButton text={purchasedOrder.coupon.code} />
+              </div>
+            ) : (
+              <button onClick={handlePurchase} disabled={purchasing} className="btn mt-6 w-full text-lg">
+                {purchasing ? 'Processing...' : `Buy for ₹${coupon.price}`}
+              </button>
+            )}
           </div>
-        ) : (
-          <button
-            onClick={handlePurchase}
-            disabled={purchasing}
-            className="w-full bg-blue-600 text-white p-3 rounded mt-6 hover:bg-blue-700 disabled:bg-blue-300"
-          >
-            {purchasing ? 'Processing...' : `Buy for ₹${coupon.price}`}
-          </button>
-        )}
-      </div>
+        </div>
+      </main>
     </div>
   );
 };

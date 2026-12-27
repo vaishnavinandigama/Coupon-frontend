@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getCoupons } from '../api/couponApi';
 import Navbar from '../components/Navbar';
 import CouponCard from '../components/CouponCard';
+import { CATEGORIES } from '../utils/coupon';
 
 const Marketplace = () => {
   const [coupons, setCoupons] = useState([]);
@@ -25,48 +26,57 @@ const Marketplace = () => {
     fetchCoupons();
   }, [category, search]);
 
+  const chips = [['', 'All'], ...Object.entries(CATEGORIES).map(([key, c]) => [key, c.label])];
+
   return (
     <div>
       <Navbar />
-      <div className="max-w-6xl mx-auto p-6">
-        <h1 className="text-2xl font-bold mb-4">Browse Coupons</h1>
 
-        <div className="flex gap-4 mb-6">
+      <header className="bg-ink pb-10 text-white">
+        <div className="mx-auto max-w-6xl px-5 pt-8">
+          <h1 className="max-w-2xl text-4xl font-extrabold leading-tight sm:text-5xl">
+            Unused coupons, at a fraction of the price
+          </h1>
           <input
-            type="text"
-            placeholder="Search brand or discount..."
+            type="search"
+            aria-label="Search coupons"
+            placeholder="Try “pizza under 100” or “sneakers”"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="border p-2 rounded flex-1"
+            className="mt-6 w-full max-w-2xl rounded-2xl bg-white px-5 py-4 text-lg text-ink placeholder:text-ink/40"
           />
+        </div>
+      </header>
 
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="border p-2 rounded"
-          >
-            <option value="">All Categories</option>
-            <option value="food">Food</option>
-            <option value="shopping">Shopping</option>
-            <option value="travel">Travel</option>
-            <option value="electronics">Electronics</option>
-            <option value="entertainment">Entertainment</option>
-            <option value="other">Other</option>
-          </select>
+      <main className="mx-auto max-w-6xl px-5 py-8">
+        <div className="mb-6 flex flex-wrap gap-2">
+          {chips.map(([key, label]) => (
+            <button
+              key={label}
+              onClick={() => setCategory(key)}
+              aria-pressed={category === key}
+              className={`rounded-full border px-4 py-2 font-medium ${category === key ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white hover:border-ink'}`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
-        {loading ? (
-          <p>Loading coupons...</p>
+        {loading && coupons.length === 0 ? (
+          <p className="text-ink/60">Loading coupons...</p>
         ) : coupons.length === 0 ? (
-          <p className="text-gray-500">No coupons found.</p>
+          <div className="panel p-10 text-center">
+            <h2 className="text-xl font-semibold">No coupons match that yet</h2>
+            <p className="mt-1 text-ink/60">Try a shorter search or choose another category.</p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {coupons.map((coupon) => (
               <CouponCard key={coupon._id} coupon={coupon} />
             ))}
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 };

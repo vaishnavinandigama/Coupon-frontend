@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import AuthLayout from '../components/AuthLayout';
 import { loginUser } from '../api/authApi';
 import { useAuth } from '../context/AuthContext';
 
@@ -29,43 +30,26 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-lg shadow-md w-96">
-        <h2 className="text-2xl font-bold mb-6 text-center">Login to Coupon</h2>
+    <AuthLayout title="Welcome back">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{error}</p>}
 
-        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+        <label className="block"><span className="label">Email</span>
+          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" required />
+        </label>
+        <label className="block"><span className="label">Password</span>
+          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="field" required />
+        </label>
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full border p-2 rounded mb-4"
-          required
-        />
-
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full border p-2 rounded mb-4"
-          required
-        />
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700 disabled:bg-blue-300"
-        >
-          {loading ? 'Logging in...' : 'Login'}
+        <button type="submit" disabled={loading} className="btn w-full">
+          {loading ? 'Logging in...' : 'Log in'}
         </button>
 
-        <p className="text-sm text-center mt-4">
-          Don't have an account? <Link to="/signup" className="text-blue-600">Sign up</Link>
+        <p className="text-center text-sm">
+          New here? <Link to="/signup" className="font-bold text-brand underline">Create an account</Link>
         </p>
       </form>
-    </div>
+    </AuthLayout>
   );
 };
 
