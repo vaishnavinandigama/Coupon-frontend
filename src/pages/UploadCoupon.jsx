@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { uploadCoupon } from '../api/couponApi';
+import { uploadCoupon, extractCoupon } from '../api/couponApi';
 import Navbar from '../components/Navbar';
 
 const UploadCoupon = () => {
@@ -17,6 +17,7 @@ const UploadCoupon = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [note, setNote] = useState('');
 
   const navigate = useNavigate();
 
@@ -24,8 +25,25 @@ const UploadCoupon = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleFileChange = (e) => {
-    setScreenshot(e.target.files[0]);
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    setScreenshot(file);
+    if (!file) return;
+
+    setNote('Reading your screenshot...');
+    try {
+      const fields = await extractCoupon(file);
+      // Fill only empty boxes, so nothing the seller typed gets overwritten.
+      setFormData((current) => {
+        const next = { ...current };
+        Object.entries(fields).forEach(([key, value]) => {
+          if (value && (!next[key] || key === 'category')) next[key] = value;
+        });
+        return next;
+      });
+      setNote('Please check every field before submitting. Auto-fill can make mistakes.');
+    } catch (err) {
+      setNote('Could not read the screenshot. Please fill in the fields yourself.');
   };
 
   const handleSubmit = async (e) => {
@@ -84,6 +102,7 @@ const UploadCoupon = () => {
           <div>
             <label className="block text-sm text-gray-600 mb-1">Screenshot Proof</label>
             <input type="file" accept="image/*" onChange={handleFileChange} className="w-full" required />
+            {note && <p className="text-sm text-gray-600 mt-2">{note}</p>}
           </div>
 
           <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white p-3 rounded hover:bg-blue-700 disabled:bg-blue-300">

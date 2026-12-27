@@ -16,3 +16,11 @@ export const uploadCoupon = async (formData) => {
   });
   return response.data;
 };
+export const extractCoupon = async (file) => {
+  const data = new FormData();
+  data.append('screenshot', file);
+  const response = await axiosInstance.post('/coupons/extract', data, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data.fields;
+};
