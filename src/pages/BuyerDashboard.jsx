@@ -46,6 +46,10 @@ const BuyerDashboard = () => {
               <div>
                 <p className="font-bold">{order.coupon.brand}</p>
                 <p className="text-sm text-gray-500">{order.coupon.discountValue}</p>
+                <p className="font-mono font-bold mt-1">Code: {order.coupon.code}</p>
+                <p className="text-sm text-gray-500">
+                 Expires: {new Date(order.coupon.expiryDate).toLocaleDateString()}
+                </p>
               </div>
               <p className="font-semibold">₹{order.amount}</p>
             </div>
